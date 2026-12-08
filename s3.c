@@ -65,6 +65,7 @@
 #define BUFFER  0xA000
 #define BUFSIZE 0x2000
 #define SC      0x900F
+#define CR      0x9400
 
 #define OK      0
 #define TIMEOUT 1
@@ -132,13 +133,14 @@ char t[] = {
     0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0,   0
 };
 
+char background_color[] = { 1, 0, 1, 6, 5};
+
 /* local functions */
 void print(char*);
 void dial(char*);
 void putch(char);
 void cursor_on(void);
 void cursor_off(void);
-void cursor_flip(void);
 void beep(void);
 void show_banner(char);
 void pause(void);
@@ -164,7 +166,7 @@ void show_phonebook(void);
 void edit_entry(char);
 
 /* global variables */
-char CS = OFF, CM = 1, ECHO = OFF, PS = ON;
+char CM = 1, ECHO = OFF, PS = ON;
 char I[40];
 
 char main(void) {
@@ -344,43 +346,28 @@ void putch(char ch) {
 
 void cursor_on(void) {
 
-    if (CS == OFF) {
+    POKE(212, 0);
+    POKE(216, 0);
 
-        /* SOLID CURSOR */
-        cursor_flip();
-        CS = ON;
-
+    if (PEEK(204) != 0) {
+        asm("ldy #$00");
+        asm("sty $cc");
     }
 
 }
 
 void cursor_off(void) {
 
-    if (CS == ON) {
-
-        /* SOLID CURSOR */
-        cursor_flip();
-        CS = OFF;
-
-    }
-}
-
-void cursor_flip(void) {
-
-    unsigned char pos;
-    unsigned int line;
-    unsigned long mem;
-    unsigned char byte;
-
-    pos = PEEK(0x00D3);
-    line = PEEK(0x00D2) * 256;
-    line = line + PEEK(0x00D1);
-
-    mem = line + pos;
-
-    byte = PEEK(mem);
-    byte = (byte ^ 0x80);
-    POKE(mem, byte);
+    asm("ldy $cc");
+    asm("bne %g", exitloop);
+    asm("ldy #$01");
+    asm("sty $cd");
+    loop:
+    asm("ldy $cf");
+    asm("bne %g", loop);
+    exitloop:
+    asm("ldy #$ff");
+    asm("sty $cc");
 
 }
 
