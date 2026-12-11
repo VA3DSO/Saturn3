@@ -7,7 +7,7 @@ CFG     = s3.cfg
 CFLAGS  = -t $(TARGET) --config $(CFG) -Cl -O -DEXP8K
 
 # Sources and Output Binaries
-SRC    = s3.c
+SRC    = stub.s s3.c
 OUT    = s3.prg
 
 # Default target

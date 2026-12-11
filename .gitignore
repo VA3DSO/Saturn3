@@ -16,7 +16,6 @@
 
 # cc65-specific
 *.cfg.bak
-*.s
 *.lib
 
 # --- Editor / IDE Files ---

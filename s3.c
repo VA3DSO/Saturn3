@@ -71,6 +71,17 @@
 #define TIMEOUT 1
 #define CANCEL  2
 
+#define BAUD_300            6
+#define BAUD_1200           8
+
+#define QUOTE_MODE          212
+#define INSERT_MODE         216
+#define CURSOR_SWITCH       204
+#define CURSOR_COUNTER      205
+#define CURSOR_PHASE        207
+#define CUR_ON              0
+#define CUR_OFF             255
+
 #define SOH     1
 #define EOT     4
 #define ACK     6
@@ -173,9 +184,7 @@ char main(void) {
 
     char exiting = FALSE;
     char ch;
-    char *p = "x";
-
-    p[0] = 8;
+    char p[2] = { BAUD_1200, '\0' };
 
     set_colour(TRUE);
     show_banner(p[0]);
@@ -346,30 +355,23 @@ void putch(char ch) {
 
 void cursor_on(void) {
 
-    POKE(212, 0);
-    POKE(216, 0);
-
-    if (PEEK(204) != 0) {
-        asm("ldy #$00");
-        asm("sty $cc");
-    }
+    POKE(QUOTE_MODE, OFF);
+    POKE(INSERT_MODE, OFF);
+    POKE(CURSOR_SWITCH, CUR_ON);
 
 }
 
 void cursor_off(void) {
 
-    asm("ldy $cc");
-    asm("bne %g", exitloop);
-    asm("ldy #$01");
-    asm("sty $cd");
-    loop:
-    asm("ldy $cf");
-    asm("bne %g", loop);
-    exitloop:
-    asm("ldy #$ff");
-    asm("sty $cc");
+    if (PEEK(CURSOR_SWITCH) == CUR_ON) {
+        POKE(CURSOR_COUNTER, 1);
+        while (PEEK(CURSOR_PHASE) != 0) {
+        }
+    }
+    POKE(CURSOR_SWITCH, CUR_OFF);
 
 }
+
 
 void beep(void) {
 
